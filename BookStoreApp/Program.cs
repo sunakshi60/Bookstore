@@ -1,7 +1,17 @@
 using System.Text;
+<<<<<<< HEAD
 using BusinessLayer.Interfaces;
 using BusinessLayer.Services;
 using Microsoft.EntityFrameworkCore;
+=======
+using BookStoreApp.Services;
+using BusinessLayer.Interfaces;
+using RepositoryLayer.Interfaces.Repositories;
+using BusinessLayer.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+>>>>>>> feature/userService
 using Microsoft.OpenApi.Models;
 using RepositoryLayer.Context;
 using RepositoryLayer.Interfaces;
@@ -26,10 +36,28 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<BookStoreDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+<<<<<<< HEAD
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 
 
+=======
+// Repository dependency injection
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// Service dependency injection
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+>>>>>>> feature/userService
 // JWT configuration
 var jwtKey = builder.Configuration["Jwt:Key"];
 
@@ -40,6 +68,31 @@ if (string.IsNullOrWhiteSpace(jwtKey) ||
         "Configure a JWT signing key of at least 32 bytes.");
 }
 
+<<<<<<< HEAD
+=======
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                ValidAudience = builder.Configuration["Jwt:Audience"],
+
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(jwtKey)),
+
+                ClockSkew = TimeSpan.FromSeconds(30)
+            };
+    });
+
+>>>>>>> feature/userService
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
